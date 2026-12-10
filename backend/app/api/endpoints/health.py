@@ -3,10 +3,8 @@ Health and System Diagnostics Endpoint.
 """
 
 from fastapi import APIRouter
-import torch
 from app.core.config import settings
 from app.db.supabase import get_supabase_client
-from app.ml.classifier import classifier_service
 
 router = APIRouter()
 
@@ -33,13 +31,8 @@ def health_check():
         },
         "ml_system": {
             "architecture": settings.MODEL_ARCHITECTURE,
-            "device": str(classifier_service.device),
-            "model_loaded": classifier_service.model is not None,
-            "torch_version": torch.__version__,
-            "classes_supported": classifier_service.num_classes,
-        },
-        "thresholds": {
-            "high": settings.CONFIDENCE_HIGH_THRESHOLD,
-            "medium": settings.CONFIDENCE_MEDIUM_THRESHOLD,
+            "provider": "OpenAI Responses API",
+            "model_configured": bool(settings.OPENAI_API_KEY),
+            "classes_supported": ["brahminy-kite", "indian-vulture", "osprey"],
         },
     }

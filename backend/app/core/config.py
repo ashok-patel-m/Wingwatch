@@ -5,7 +5,7 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
-    PROJECT_NAME: str = "EcoVision"
+    PROJECT_NAME: str = "Wingwatch"
     VERSION: str = "1.0.0"
     DESCRIPTION: str = "AI-Assisted Biodiversity Monitoring Platform"
     API_V1_STR: str = "/api"
@@ -13,7 +13,7 @@ class Settings(BaseSettings):
     HOST: str = "0.0.0.0"
     PORT: int = 8000
     DEBUG: bool = True
-    ENVIRONMENT: str = "development"
+    ENVIRONMENT: str = os.getenv("ENVIRONMENT", os.getenv("VERCEL_ENV", "development"))
 
     # CORS
     ALLOWED_ORIGINS: Union[str, List[str]] = [
@@ -37,15 +37,11 @@ class Settings(BaseSettings):
     SUPABASE_SERVICE_ROLE_KEY: str = ""
     STORAGE_BUCKET_NAME: str = "bird-observations"
 
-    # ML Inference Settings
-    MODEL_ARCHITECTURE: str = "resnet50"
-    MODEL_WEIGHTS_PATH: str = ""
-    CONFIDENCE_HIGH_THRESHOLD: float = 0.80
-    CONFIDENCE_MEDIUM_THRESHOLD: float = 0.50
-    STRICT_IDENTIFICATION: bool = True
-    CONFIDENCE_STRICT_THRESHOLD: float = 0.70
-    CONFIDENCE_MARGIN_THRESHOLD: float = 0.15
-    ENABLE_TTA: bool = True
+    # OpenAI image identification
+    OPENAI_API_KEY: str = ""
+    OPENAI_MODEL: str = "gpt-6-luna"
+    MODEL_ARCHITECTURE: str = "OpenAI Responses API · GPT-6 Luna vision"
+    RAPTOR_CONFIDENCE_THRESHOLD: float = 0.72
     MAX_UPLOAD_SIZE_MB: int = 10
 
     model_config = SettingsConfigDict(

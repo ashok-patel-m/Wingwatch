@@ -133,7 +133,7 @@ export const CameraModal: React.FC<Props> = ({ isOpen, onClose, onCapture }) => 
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-800">
           <div className="flex items-center gap-2">
             <Camera className="w-5 h-5 text-nature-400" />
-            <span className="font-semibold text-sm">EcoVision Field Camera</span>
+            <span className="font-semibold text-sm">Wingwatch Field Camera</span>
           </div>
           <button
             onClick={onClose}

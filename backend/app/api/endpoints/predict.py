@@ -4,9 +4,9 @@ Bird Species Identification Inference Endpoint.
 
 import logging
 from fastapi import APIRouter, File, UploadFile, Query, HTTPException, status
-from app.ml.classifier import classifier_service
 from app.schemas.prediction import PredictionResult
 from app.services.storage_service import storage_service
+from app.services.openai_raptor_service import openai_raptor_service
 
 router = APIRouter(tags=["AI Identification"])
 logger = logging.getLogger("ecovision.api.predict")
@@ -15,12 +15,10 @@ logger = logging.getLogger("ecovision.api.predict")
 @router.post("/predict", response_model=PredictionResult)
 async def predict_bird_species(
     file: UploadFile = File(..., description="Bird photograph (JPEG, PNG, WebP)"),
-    include_gradcam: bool = Query(True, description="Generate Grad-CAM visual attention heatmap"),
+    include_gradcam: bool = Query(False, description="Legacy compatibility parameter; vision API does not generate heatmaps"),
 ):
     """
-    Analyzes an uploaded bird photograph using PyTorch ResNet-50 transfer learning.
-    Computes top-3 species predictions, calibrated confidence levels, ecological details,
-    and optional Grad-CAM explainability visualization.
+    Identifies raptor species using OpenAI vision, rejecting other birds and non-bird images.
     """
     content_type = file.content_type or "image/jpeg"
     contents = await file.read()
@@ -29,16 +27,9 @@ async def predict_bird_species(
     storage_service.validate_image_file(contents, content_type)
 
     try:
-        result = classifier_service.predict_image(
-            image_bytes=contents,
-            include_gradcam=include_gradcam,
-        )
-        return result
-    except ValueError as ve:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=str(ve),
-        )
+        return await openai_raptor_service.predict(contents, content_type)
+    except HTTPException:
+        raise
     except Exception as e:
         logger.error(f"Inference pipeline failure: {e}", exc_info=True)
         raise HTTPException(

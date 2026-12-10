@@ -40,14 +40,14 @@ export const SpeciesExplorerPage: React.FC = () => {
       {/* Page Header */}
       <div className="max-w-2xl space-y-2">
         <span className="text-xs font-mono uppercase tracking-widest text-nature-700 font-semibold">
-          Natural History Compendium
+          FIELD SPECIES INDEX
         </span>
         <h1 className="text-3xl sm:text-4xl font-serif font-bold text-slate-900">
-          Avian Species Explorer
+          Bird Species Guide
         </h1>
         <p className="text-xs sm:text-sm text-slate-600">
-          Ornithological catalog of supported bird species, taxonomic hierarchies, ecological
-          functions, and IUCN conservation statuses.
+          Browse the 20 bird profiles available to the identification engine, with a field focus on
+          raptors and their habitats.
         </p>
       </div>
 

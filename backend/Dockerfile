@@ -18,11 +18,6 @@ FROM python:3.10-slim AS runner
 
 WORKDIR /app
 
-# Install runtime system libraries (libgl, libgomp for image and vision operations)
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libgomp1 \
-    && rm -rf /var/lib/apt/lists/*
-
 # Copy installed packages from builder
 COPY --from=builder /root/.local /root/.local
 ENV PATH=/root/.local/bin:$PATH
@@ -31,9 +26,6 @@ ENV PYTHONDONTWRITEBYTECODE=1
 
 # Copy backend code
 COPY . .
-
-# Pre-cache ResNet-50 weights during build to avoid runtime delays on container start
-RUN python -c "from torchvision import models; models.resnet50(weights=models.ResNet50_Weights.DEFAULT)"
 
 # Default dynamic port assignment for Render, Railway, Cloud Run, AWS
 ENV PORT=8000

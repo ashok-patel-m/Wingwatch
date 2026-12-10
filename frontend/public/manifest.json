@@ -1,9 +1,15 @@
 {
   "id": "/",
-  "short_name": "EcoVision",
-  "name": "EcoVision — AI Bird Biodiversity & Monitoring",
+  "short_name": "Wingwatch",
+  "name": "Wingwatch — A field guide for birds",
   "description": "AI-assisted avian identification and structured ecological observation notebook",
   "icons": [
+    {
+      "src": "/wingwatch-mark.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    },
     {
       "src": "/icon-192.png",
       "type": "image/png",
@@ -33,8 +39,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "theme_color": "#1F3B21",
-  "background_color": "#1F3B21",
+  "theme_color": "#080d14",
+  "background_color": "#080d14",
   "prefer_related_applications": false,
   "categories": ["education", "nature", "science"]
 }

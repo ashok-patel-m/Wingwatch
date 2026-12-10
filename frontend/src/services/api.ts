@@ -11,20 +11,13 @@ import {
 } from "../types";
 import { supabase } from "./supabase";
 import { LOCAL_SPECIES_CATALOG } from "./catalogData";
-import { runClientInference } from "./clientInference";
 
-// Intelligent backend detection:
-// In production without an active custom backend or if pointing to an unhosted domain, default to direct Supabase / Web ML architecture
-const rawApiUrl = (import.meta.env.VITE_API_URL || "").trim();
-const isProd = import.meta.env.PROD;
-const isRenderDeadUrl = rawApiUrl.includes("ecovision-backend.onrender.com");
-
-const API_BASE = (isProd && (isRenderDeadUrl || !rawApiUrl))
-  ? ""
-  : rawApiUrl || (isProd ? "" : "http://localhost:8000");
+// Production serves the API from the same origin unless a separate backend is configured.
+const configuredApiUrl = import.meta.env.VITE_API_URL?.trim().replace(/\/+$/, "");
+const API_BASE = configuredApiUrl || (import.meta.env.DEV ? "http://localhost:8000" : "");
 
 // Track backend availability to prevent spamming unreachable hosts
-let backendOnline: boolean = Boolean(API_BASE);
+let backendOnline = true;
 
 // Fallback demo observations matching the database seeds
 const FALLBACK_DEMO_OBSERVATIONS: Observation[] = [
@@ -309,37 +302,24 @@ function saveLocalObservation(obs: Observation): void {
 export const api = {
   // 1. AI Inference
   async predictBird(file: File, includeGradcam: boolean = true): Promise<PredictionResult> {
-    if (backendOnline && API_BASE) {
-      try {
-        const formData = new FormData();
-        formData.append("file", file);
-
-        const res = await fetchWithTimeout(
-          `${API_BASE}/api/predict?include_gradcam=${includeGradcam}`,
-          {
-            method: "POST",
-            body: formData,
-          },
-          4000
-        );
-
-        if (res.ok) {
-          return await res.json();
-        } else {
-          backendOnline = false;
-        }
-      } catch {
-        backendOnline = false;
-      }
+    const formData = new FormData();
+    formData.append("file", file);
+    const res = await fetchWithTimeout(
+      `${API_BASE}/api/predict?include_gradcam=${includeGradcam}`,
+      { method: "POST", body: formData },
+      50000
+    );
+    const payload = await res.json().catch(() => ({}));
+    if (!res.ok) {
+      throw new Error(payload.detail || "Raptor identification failed. Please try again.");
     }
-
-    // High fidelity browser inference fallback with Grad-CAM and calibrated confidence
-    return await runClientInference(file, includeGradcam);
+    backendOnline = true;
+    return payload as PredictionResult;
   },
 
   // 2. Image Upload
   async uploadImage(file: File): Promise<string> {
-    if (backendOnline && API_BASE) {
+    if (backendOnline) {
       try {
         const formData = new FormData();
         formData.append("file", file);
@@ -405,7 +385,7 @@ export const api = {
       throw new Error("Cannot log non-bird or unrecognized subject to the field journal.");
     }
 
-    if (backendOnline && API_BASE) {
+    if (backendOnline) {
       try {
         const headers = {
           "Content-Type": "application/json",
@@ -508,7 +488,7 @@ export const api = {
     limit?: number;
     offset?: number;
   }): Promise<Observation[]> {
-    if (backendOnline && API_BASE) {
+    if (backendOnline) {
       try {
         const query = new URLSearchParams();
         if (params?.habitat) query.append("habitat", params.habitat);
@@ -595,7 +575,7 @@ export const api = {
   },
 
   async getObservationById(id: string): Promise<Observation> {
-    if (backendOnline && API_BASE) {
+    if (backendOnline) {
       try {
         const res = await fetchWithTimeout(`${API_BASE}/api/observations/${id}`, {}, 2500);
         if (res.ok) {
@@ -635,7 +615,7 @@ export const api = {
   },
 
   async deleteObservation(id: string): Promise<void> {
-    if (backendOnline && API_BASE) {
+    if (backendOnline) {
       try {
         const headers = await getAuthHeader();
         await fetchWithTimeout(`${API_BASE}/api/observations/${id}`, {
@@ -659,7 +639,7 @@ export const api = {
 
   // 4. Species Explorer
   async getSpeciesList(query?: string, habitat?: string): Promise<SpeciesListItem[]> {
-    if (backendOnline && API_BASE) {
+    if (backendOnline) {
       try {
         const q = new URLSearchParams();
         if (query) q.append("query", query);
@@ -705,7 +685,7 @@ export const api = {
   },
 
   async getSpeciesById(id: string): Promise<Species> {
-    if (backendOnline && API_BASE) {
+    if (backendOnline) {
       try {
         const res = await fetchWithTimeout(`${API_BASE}/api/species/${id}`, {}, 2500);
         if (res.ok) {
@@ -726,7 +706,7 @@ export const api = {
 
   // 5. Dashboard Analytics
   async getDashboardStats(userOnly?: boolean): Promise<ObservationStats> {
-    if (backendOnline && API_BASE) {
+    if (backendOnline) {
       try {
         const headers = await getAuthHeader();
         const q = userOnly ? "?user_only=true" : "";
@@ -791,7 +771,7 @@ export const api = {
 
   // 6. Geospatial Map
   async getMapPoints(habitat?: string): Promise<MapMarkerPoint[]> {
-    if (backendOnline && API_BASE) {
+    if (backendOnline) {
       try {
         const q = habitat ? `?habitat=${encodeURIComponent(habitat)}` : "";
         const res = await fetchWithTimeout(`${API_BASE}/api/map${q}`, {}, 2500);
@@ -836,7 +816,7 @@ export const api = {
 
   // 7. System Health
   async getSystemHealth(): Promise<{ status: string; mode: string }> {
-    if (backendOnline && API_BASE) {
+    if (backendOnline) {
       try {
         const res = await fetchWithTimeout(`${API_BASE}/api/health`, {}, 2000);
         if (res.ok) {

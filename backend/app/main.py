@@ -6,12 +6,12 @@ AI-Powered Bird Biodiversity & Environmental Monitoring Platform.
 from contextlib import asynccontextmanager
 import logging
 import sys
+from pathlib import Path
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
 
 from app.core.config import settings
-from app.ml.classifier import classifier_service
 from app.api.endpoints.health import router as health_router
 from app.api.endpoints.auth import router as auth_router
 from app.api.endpoints.predict import router as predict_router
@@ -31,13 +31,8 @@ logger = logging.getLogger("ecovision")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    """Application lifespan manager to initialize the ML classifier once on startup."""
-    logger.info("Initializing EcoVision platform...")
-    logger.info(f"Loading deep-learning model: {settings.MODEL_ARCHITECTURE}")
-    try:
-        classifier_service.load_model()
-    except Exception as e:
-        logger.error(f"Failed to initialize ML model during startup: {e}", exc_info=True)
+    """Application lifespan manager."""
+    logger.info("Initializing Wingwatch API (OpenAI vision inference is request-based).")
     yield
     logger.info("EcoVision shutdown complete.")
 
@@ -77,9 +72,12 @@ async def global_exception_handler(request: Request, exc: Exception):
 # Root route
 @app.get("/", tags=["System"])
 def root():
+    frontend_index = Path(__file__).resolve().parents[2] / "frontend" / "dist" / "index.html"
+    if frontend_index.is_file():
+        return FileResponse(frontend_index)
     return {
         "name": settings.PROJECT_NAME,
-        "tagline": "See. Identify. Understand Biodiversity.",
+        "tagline": "Raptor field identification, powered by vision AI.",
         "version": settings.VERSION,
         "docs": "/docs",
         "status": "operational",

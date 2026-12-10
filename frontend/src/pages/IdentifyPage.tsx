@@ -2,7 +2,6 @@ import React, { useState, useRef } from "react";
 import { api } from "../services/api";
 import { PredictionResult } from "../types";
 import { ConfidenceBadge } from "../components/ConfidenceBadge";
-import { GradCamViewer } from "../components/GradCamViewer";
 import { CameraModal } from "../components/CameraModal";
 import { ObservationModal } from "../components/ObservationModal";
 import {
@@ -22,38 +21,28 @@ import {
 
 const SAMPLE_SPECIMENS = [
   {
-    name: "Indian Peafowl",
-    url: "/species/indian-peafowl.jpg",
-    desc: "National bird of India, iridescent plumage",
-  },
-  {
-    name: "White-throated Kingfisher",
-    url: "/species/white-throated-kingfisher.jpg",
-    desc: "Wetland & tree percher, dagger beak",
-  },
-  {
-    name: "Great Hornbill",
-    url: "/species/great-hornbill.jpg",
-    desc: "Canopy seed disperser with casque",
-  },
-  {
-    name: "Spot-billed Pelican",
-    url: "/species/spot-billed-pelican.jpg",
-    desc: "Colonial wader with giant gular pouch",
+    name: "Brahminy Kite",
+    url: "/species/brahminy-kite.jpg",
+    desc: "Chestnut wings and white head",
   },
   {
     name: "Indian Vulture",
     url: "/species/indian-vulture.jpg",
-    desc: "Keystone sanitation scavenger",
+    desc: "Large soaring scavenger",
+  },
+  {
+    name: "Osprey",
+    url: "/species/osprey.jpg",
+    desc: "Fish-hunting raptor with a reversible outer toe",
   },
 ];
 
 const LOADING_STEPS = [
-  "Normalizing specimen resolution & aspect ratio...",
-  "Passing through ResNet-50 deep convolutional backbone...",
-  "Evaluating bill morphology, wing structure & plumage...",
-  "Generating Grad-CAM visual attention gradients...",
-  "Fetching ornithological taxonomy and IUCN data...",
+  "Preparing the photo for visual analysis...",
+  "Checking whether the subject is a bird...",
+  "Checking raptor field marks...",
+  "Confirming the species identification...",
+  "Loading any available species field notes...",
 ];
 
 export const IdentifyPage: React.FC = () => {
@@ -147,15 +136,14 @@ export const IdentifyPage: React.FC = () => {
       {/* Title Header */}
       <div className="max-w-2xl space-y-2">
         <span className="text-xs font-mono uppercase tracking-widest text-nature-700 font-semibold">
-          AI-Assisted Field Tool
+          RAPTOR FIELD IDENTIFICATION
         </span>
         <h1 className="text-3xl sm:text-4xl font-serif font-bold text-slate-900">
-          Avian Species Identification
+          Raptor Identification
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 font-sans leading-relaxed">
-          Provide a clear photograph of a bird. EcoVision evaluates morphological features using a
-          deep learning vision model, exposes alternative possibilities, and visualizes model
-          attention via Grad-CAM.
+          Upload a clear photo to identify raptors, including hawks, eagles, kites, vultures, falcons,
+          and owls. Other birds and unclear images are rejected rather than guessed.
         </p>
       </div>
 
@@ -213,10 +201,10 @@ export const IdentifyPage: React.FC = () => {
                   <UploadCloud className="w-7 h-7" />
                 </div>
                 <p className="text-sm font-semibold text-slate-800">
-                  Drop bird photograph here
+                  Drop a raptor photograph here
                 </p>
                 <p className="text-xs text-slate-500 mt-1 max-w-[200px]">
-                  JPEG, PNG, or WebP up to 10MB
+                  Brahminy kite, Indian vulture, or osprey · JPEG, PNG, WebP
                 </p>
                 <span className="mt-4 px-3 py-1.5 rounded-lg bg-nature-100 text-nature-800 text-xs font-semibold">
                   Browse Files
@@ -259,9 +247,9 @@ export const IdentifyPage: React.FC = () => {
           {/* Quick Sample Specimen Selector */}
           <div className="bg-parchment-100/80 border border-parchment-300 rounded-2xl p-4 space-y-3">
             <span className="text-[11px] font-mono uppercase tracking-wider text-slate-500 font-semibold block">
-              Quick Test: Pre-verified Field Specimens
+              Try a raptor photo
             </span>
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-3 gap-2">
               {SAMPLE_SPECIMENS.map((specimen) => (
                 <button
                   key={specimen.name}
@@ -287,7 +275,7 @@ export const IdentifyPage: React.FC = () => {
             <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-3 mb-6">
               <ShieldAlert className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
               <div>
-                <strong className="block font-semibold">Inference Error</strong>
+                <strong className="block font-semibold">Image not accepted</strong>
                 <span>{errorMsg}</span>
               </div>
             </div>
@@ -337,16 +325,13 @@ export const IdentifyPage: React.FC = () => {
               {/* Top Prediction Header */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
                 <div>
-                  <div className="flex items-center gap-2 mb-1.5">
+                  <div className="mb-1.5">
                     <ConfidenceBadge
                       level={prediction.confidence_level}
                       percentage={prediction.top_prediction.confidence_percentage}
                       size="md"
                       isNonBird={prediction.is_non_bird}
                     />
-                    <span className="text-xs font-mono text-slate-400">
-                      {prediction.model_architecture.toUpperCase()}
-                    </span>
                   </div>
                   <h2 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900">
                     {prediction.top_prediction.common_name}
@@ -356,15 +341,15 @@ export const IdentifyPage: React.FC = () => {
                   </p>
                 </div>
 
-                {prediction.is_non_bird ? (
+                {prediction.is_non_bird || !prediction.species_details ? (
                   <button
                     type="button"
                     disabled
                     className="px-5 py-3 rounded-2xl bg-slate-100 text-slate-400 border border-slate-200 font-semibold text-xs flex items-center justify-center gap-2 cursor-not-allowed shrink-0"
-                    title="Non-avian subjects cannot be saved to the field journal"
+                    title={prediction.species_details ? "Only identified raptors can be saved" : "This species is not in the field journal catalog yet"}
                   >
                     <ShieldAlert className="w-4 h-4 text-rose-500" />
-                    <span>Logging Disabled (Non-Bird)</span>
+                    <span>{prediction.is_non_bird ? "Logging Disabled" : "Catalog Entry Needed"}</span>
                   </button>
                 ) : (
                   <button
@@ -383,7 +368,13 @@ export const IdentifyPage: React.FC = () => {
                 <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-900 flex items-start gap-3">
                   <ShieldAlert className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
                   <div className="space-y-1">
-                    <strong className="block font-semibold text-rose-950">Out-Of-Distribution Subject Filtered</strong>
+                    <strong className="block font-semibold text-rose-950">
+                      {prediction.top_prediction.common_name === "No bird detected"
+                        ? "No bird detected"
+                        : prediction.top_prediction.common_name === "No raptor found"
+                          ? "No raptor detected"
+                          : "Raptor identification uncertain"}
+                    </strong>
                     <span className="leading-relaxed block">{prediction.guidance_message}</span>
                   </div>
                 </div>
@@ -402,12 +393,14 @@ export const IdentifyPage: React.FC = () => {
                   </div>
                   <div className="space-y-1 max-w-md mx-auto">
                     <h4 className="font-serif font-bold text-base text-slate-900">
-                      {prediction.top_prediction.common_name === "No Bird Detected"
-                        ? "Non-Avian Subject Filter Active"
-                        : "Strict Identification Gate Active"}
+                      {prediction.top_prediction.common_name === "No bird detected"
+                        ? "No bird could be confirmed"
+                        : prediction.top_prediction.common_name === "No raptor found"
+                          ? "This bird is not a raptor"
+                          : "Best match is uncertain"}
                     </h4>
                     <p className="text-xs text-slate-600 leading-relaxed">
-                      EcoVision automatically rejects non-avian objects, out-of-catalog birds, and ambiguous matches so only exact species identifications are logged to the field journal.
+                      The image did not pass the confidence check. Try a clearer photo with the bird filling more of the frame, then verify the suggested field marks before recording it.
                     </p>
                     <p className="text-xs text-slate-500 font-mono pt-1">
                       Tip: Capture a wild bird clearly in good lighting, showing head, bill, or wings.
@@ -416,24 +409,23 @@ export const IdentifyPage: React.FC = () => {
                 </div>
               ) : (
                 <>
-                  {/* Grad-CAM Heatmap Viewer */}
+                  {/* Image reviewed by the vision service */}
                   {previewUrl && (
                     <div className="space-y-2">
                       <h4 className="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold">
-                        Explainability & AI Visual Focus
+                        Photo reviewed
                       </h4>
-                      <GradCamViewer
-                        originalImage={previewUrl}
-                        gradcamImage={prediction.gradcam_heatmap}
-                        speciesName={prediction.top_prediction.common_name}
-                      />
+                      <div className="overflow-hidden rounded-xl border border-nature-200 bg-nature-50">
+                        <img src={previewUrl} alt="Photo reviewed for raptor identification" className="max-h-64 w-full object-contain" />
+                        <p className="px-3 py-2 text-xs text-slate-600">The confidence score is an estimate based on the photo.</p>
+                      </div>
                     </div>
                   )}
 
                   {/* Top 3 Alternative Predictions */}
                   <div className="space-y-3 pt-2">
                     <h4 className="text-xs font-mono uppercase tracking-wider text-slate-400 font-semibold">
-                      Candidate Probability Distribution (Top-3)
+                      Supported Raptor Match
                     </h4>
                     <div className="space-y-2">
                       {/* Top 1 Bar */}
@@ -545,11 +537,11 @@ export const IdentifyPage: React.FC = () => {
               </div>
               <div className="space-y-1 max-w-sm">
                 <h3 className="font-serif font-bold text-lg text-slate-800">
-                  Ready for Identification
+                  Ready to identify a raptor
                 </h3>
                 <p className="text-xs text-slate-500 leading-relaxed font-sans">
-                  Upload an image or pick one of the sample specimens on the left to begin
-                  morphological analysis with ResNet-50.
+                  Upload a clear photo of a Brahminy kite, Indian vulture, or osprey, or try one of
+                  the supported examples.
                 </p>
               </div>
             </div>

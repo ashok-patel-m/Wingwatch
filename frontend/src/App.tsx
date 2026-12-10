@@ -16,22 +16,24 @@ export const App: React.FC = () => {
   return (
     <AuthProvider>
       <Router>
-        <div className="min-h-screen flex flex-col bg-parchment-50 font-sans text-slate-800">
+        <div className="app-frame min-h-screen font-sans">
           <Navbar />
-          <main className="flex-1">
-            <Routes>
-              <Route path="/" element={<LandingPage />} />
-              <Route path="/identify" element={<IdentifyPage />} />
-              <Route path="/journal" element={<JournalPage />} />
-              <Route path="/map" element={<MapPage />} />
-              <Route path="/dashboard" element={<DashboardPage />} />
-              <Route path="/species" element={<SpeciesExplorerPage />} />
-              <Route path="/species/:id" element={<SpeciesDetailPage />} />
-              <Route path="/about" element={<AboutPage />} />
-              <Route path="*" element={<LandingPage />} />
-            </Routes>
-          </main>
-          <Footer />
+          <div className="app-main">
+            <main className="flex-1">
+              <Routes>
+                <Route path="/" element={<LandingPage />} />
+                <Route path="/identify" element={<IdentifyPage />} />
+                <Route path="/journal" element={<JournalPage />} />
+                <Route path="/map" element={<MapPage />} />
+                <Route path="/dashboard" element={<DashboardPage />} />
+                <Route path="/species" element={<SpeciesExplorerPage />} />
+                <Route path="/species/:id" element={<SpeciesDetailPage />} />
+                <Route path="/about" element={<AboutPage />} />
+                <Route path="*" element={<LandingPage />} />
+              </Routes>
+            </main>
+            <Footer />
+          </div>
         </div>
       </Router>
     </AuthProvider>

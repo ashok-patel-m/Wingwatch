@@ -14,7 +14,7 @@ export const AboutPage: React.FC = () => {
         </h1>
         <p className="text-xs sm:text-sm text-slate-600 leading-relaxed font-sans">
           The guiding scientific principles, operational boundaries, and conservation ethics behind
-          the EcoVision biodiversity monitoring platform.
+          the Wingwatch biodiversity monitoring platform.
         </p>
       </div>
 
@@ -22,7 +22,7 @@ export const AboutPage: React.FC = () => {
       <div className="bg-nature-900 text-white rounded-3xl p-6 sm:p-8 space-y-4 shadow-md">
         <h3 className="font-serif font-bold text-xl text-white">Project Positioning</h3>
         <blockquote className="text-xs sm:text-sm text-parchment-200 leading-relaxed italic border-l-2 border-nature-400 pl-4">
-          "EcoVision is an AI-assisted biodiversity monitoring platform that identifies bird species
+          "Wingwatch is an AI-assisted biodiversity monitoring platform that identifies bird species
           from images and transforms wildlife observations into structured ecological data for
           biodiversity awareness, environmental education, and preliminary environmental
           monitoring."
@@ -82,9 +82,9 @@ export const AboutPage: React.FC = () => {
               <span>Dataset & Geographic Bias</span>
             </h4>
             <p className="leading-relaxed">
-              Image classifiers inherit training distribution characteristics. EcoVision provides
-              Grad-CAM attention heatmaps so field naturalists can visually inspect which plumage or
-              background features triggered the classifier.
+              Image models can miss field marks or be influenced by the photo. Wingwatch reports
+              only supported raptors and treats the confidence as a visual estimate; verify each
+              sighting against a field guide before recording it.
             </p>
           </div>
 
@@ -95,7 +95,7 @@ export const AboutPage: React.FC = () => {
             </h4>
             <p className="leading-relaxed">
               Never use recorded bird call playback to harass breeding birds. Keep a respectful
-              distance from roosts and nests. EcoVision intentionally fuzzes exact coordinates on
+              distance from roosts and nests. Wingwatch intentionally fuzzes exact coordinates on
               public maps to protect vulnerable nesting sites.
             </p>
           </div>
@@ -117,8 +117,8 @@ export const AboutPage: React.FC = () => {
             <span className="font-bold text-nature-900">FastAPI + Uvicorn</span>
           </div>
           <div className="p-3 bg-nature-50 rounded-xl border border-nature-100">
-            <span className="text-slate-400 block mb-1">Deep Learning</span>
-            <span className="font-bold text-nature-900">PyTorch ResNet-50</span>
+            <span className="text-slate-400 block mb-1">Image Identification</span>
+            <span className="font-bold text-nature-900">OpenAI GPT-6 Luna Vision</span>
           </div>
           <div className="p-3 bg-nature-50 rounded-xl border border-nature-100">
             <span className="text-slate-400 block mb-1">Database & Storage</span>

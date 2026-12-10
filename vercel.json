@@ -1,8 +1,5 @@
 {
-  "buildCommand": "cd frontend && npm run build",
-  "outputDirectory": "frontend/dist",
-  "installCommand": "cd frontend && npm install",
-  "framework": "vite",
+  "buildCommand": "cd frontend && npm ci && npm run build",
   "cleanUrls": true,
   "headers": [
     {
@@ -42,10 +39,9 @@
       ]
     }
   ],
-  "rewrites": [
-    {
-      "source": "/((?!assets/|sw\\.js|manifest\\.json|favicon\\.svg|.*\\.[\\w]+$).*)",
-      "destination": "/index.html"
+  "functions": {
+    "main.py": {
+      "maxDuration": 60
     }
-  ]
+  }
 }

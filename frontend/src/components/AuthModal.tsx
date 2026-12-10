@@ -72,7 +72,7 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose }) => {
         <div className="bg-nature-900 text-white px-6 py-5 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Sparkles className="w-5 h-5 text-nature-400" />
-            <span className="font-serif font-bold text-lg">EcoVision Account</span>
+            <span className="font-serif font-bold text-lg">Wingwatch Account</span>
           </div>
           <button
             onClick={onClose}
@@ -157,7 +157,7 @@ export const AuthModal: React.FC<Props> = ({ isOpen, onClose }) => {
                 required
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="observer@ecovision.org"
+                placeholder="observer@example.org"
                 className="w-full pl-9 pr-3 py-2 border border-slate-300 rounded-xl focus:ring-2 focus:ring-nature-500 focus:outline-none text-xs"
               />
             </div>
